@@ -1,0 +1,50 @@
+Starting smtp-user-enum v1.2 ( http://pentestmonkey.net/tools/smtp-user-enum )
+
+ ----------------------------------------------------------
+|                   Scan Information                       |
+ ----------------------------------------------------------
+
+Mode ..................... VRFY
+Worker Processes ......... 5
+Usernames file ........... /usr/share/wordlists/metasploit/unix_users.txt
+Target count ............. 1
+Username count ........... 175
+Target TCP port .......... 25
+Query timeout ............ 5 secs
+Target domain ............ 
+
+######## Scan started at Mon Apr 20 20:22:07 2026 #########
+192.168.1.20: bin exists
+192.168.1.20: backup exists
+192.168.1.20: daemon exists
+192.168.1.20: distccd exists
+192.168.1.20: ftp exists
+192.168.1.20: gnats exists
+192.168.1.20: games exists
+192.168.1.20: irc exists
+192.168.1.20: libuuid exists
+192.168.1.20: list exists
+192.168.1.20: lp exists
+192.168.1.20: man exists
+192.168.1.20: mail exists
+192.168.1.20: mysql exists
+192.168.1.20: nobody exists
+192.168.1.20: news exists
+192.168.1.20: postfix exists
+192.168.1.20: postgres exists
+192.168.1.20: postmaster exists
+192.168.1.20: proxy exists
+192.168.1.20: ROOT exists
+192.168.1.20: service exists
+192.168.1.20: sshd exists
+192.168.1.20: sync exists
+192.168.1.20: root exists
+192.168.1.20: sys exists
+192.168.1.20: syslog exists
+192.168.1.20: uucp exists
+192.168.1.20: user exists
+192.168.1.20: www-data exists
+######## Scan completed at Mon Apr 20 20:22:30 2026 #########
+30 results.
+
+175 queries in 23 seconds (7.6 queries / sec)

@@ -1,0 +1,459 @@
+# Internal Host Vulnerability Assessment and Penetration Test
+## Simulated Corporate Asset: MS2-LAB-01
+
+**Assessor:** Aravind Gopal  
+**Target Host:** Metasploitable2  
+**Target IP:** 192.168.1.20  
+**Attacker Host:** Kali Linux  
+**Attacker IP:** 192.168.1.16  
+**Assessment Type:** Internal Host VAPT  
+**Environment:** Isolated Virtual Lab  
+**Methodology Reference:** PTES-inspired workflow with manual validation and targeted exploitation
+
+---
+
+# 1. Executive Summary
+
+This report documents a vulnerability assessment and penetration test conducted against a single Linux-based host, MS2-LAB-01, within an isolated lab environment. The engagement simulated an internal network assessment of a legacy corporate asset and aimed to identify exposed services, validate vulnerabilities, demonstrate practical attack paths, and provide remediation guidance.
+
+The target exhibited a broad attack surface consisting of legacy services, insecure configurations, administrative exposures, weak authentication controls, and multiple remote code execution opportunities. Manual enumeration and Nessus-based vulnerability discovery confirmed high-risk conditions across FTP, SMB, IRC, NFS, MySQL, and web-facing services.
+
+The assessment successfully demonstrated multiple remote exploitation paths. Most notably, exploitation of the Samba service through the `usermap_script` vulnerability resulted in root-level command shell access. Exploitation of the UnrealIRCd backdoor also resulted in a Meterpreter session and root-level shell access. These results confirm that the target could be fully compromised remotely without valid user credentials.
+
+In addition to successful exploitation, the assessment identified weak service exposure including anonymous FTP access, unauthenticated MySQL root access with a blank password, unrestricted NFS shares, insecure legacy protocols, and exposed administrative web components. Nessus scanning confirmed numerous critical and high-severity findings, including unsupported operating system status, insecure VNC credentials, AJP request injection exposure, SSL protocol weaknesses, and a bind shell backdoor.
+
+Overall, the target’s security posture is critically weak. If deployed in a real internal environment, the identified weaknesses could allow rapid host compromise and broad post-exploitation visibility. A successful attacker could obtain root access, enumerate users, view sensitive files, pivot through network services, and maintain broad visibility into the system with minimal resistance.
+
+### Nessus Scan Finding Summary by Severity
+- Critical: 9
+- High: 6
+- Medium: 23
+- Low: 9
+- Informational: 134
+
+### Top Risk Themes
+- Multiple remote code execution paths
+- Legacy and unsupported services
+- Weak or absent authentication controls
+- Excessive service exposure
+- Sensitive information and file access exposure
+
+### Top Recommendations
+1. Remove or isolate all unnecessary legacy services including Samba, UnrealIRCd, rlogin, VNC, and bind shell backdoors.
+2. Enforce strong authentication on all remote and database services, including FTP, MySQL, and VNC.
+3. Patch, upgrade, or retire unsupported software and operating system components immediately.
+
+---
+
+# 2. Assessment Scope and Methodology
+
+## 2.1 Scope
+
+This assessment targeted one host only:
+
+- **Target:** Metasploitable2
+- **Label:** MS2-LAB-01
+- **IP Address:** 192.168.1.20
+- **Network:** 192.168.1.0/24 isolated virtual lab network
+
+All testing was conducted from the designated Kali Linux attacker host:
+
+- **Attacker Host:** Kali Linux
+- **IP Address:** 192.168.1.16
+
+No external systems, internet-facing assets, cloud infrastructure, or third-party hosts were in scope.
+
+## 2.2 Rules of Engagement
+
+- Testing was restricted to the approved target host only.
+- The environment was an isolated virtual lab.
+- Destructive actions, denial of service, and persistence left in place were out of scope.
+- Exploitation was performed only to the extent necessary to demonstrate impact.
+- All key actions were documented using terminal output and screenshots.
+
+## 2.3 Assessment Objectives
+
+- Identify exposed services and reachable attack surface
+- Enumerate access conditions and weak configurations
+- Validate vulnerabilities manually and with Nessus
+- Demonstrate realistic exploitation paths
+- Confirm post-exploitation impact
+- Provide prioritized remediation guidance
+
+## 2.4 Methodology
+
+The assessment followed a PTES-inspired workflow:
+
+1. Pre-engagement planning  
+2. Reconnaissance  
+3. Enumeration  
+4. Vulnerability discovery  
+5. Exploitation  
+6. Post-exploitation validation  
+7. Reporting and remediation
+
+## 2.5 Tools Used
+
+### Reconnaissance and Enumeration
+- Nmap
+- enum4linux
+- smbclient
+- showmount
+- smtp-user-enum
+- FTP client
+- MySQL client
+- Gobuster
+- Nikto
+- Manual HTTP validation
+
+### Vulnerability Discovery
+- Nessus Essentials Plus
+- Manual CVE mapping and validation
+
+### Exploitation
+- Metasploit Framework
+
+### Post-Exploitation
+- Native Linux shell commands
+- Meterpreter session commands
+
+---
+
+# 3. Network Architecture
+
+The lab consisted of two virtual machines connected within an isolated internal subnet:
+
+- Kali Linux attacker system at `192.168.1.16`
+- Metasploitable2 target system at `192.168.1.20`
+
+The target was assessed as a simulated internal corporate asset. Scanner access and exploitation traffic originated from the Kali host. Nessus was installed locally on the Kali system and used to validate vulnerabilities identified during earlier phases.
+
+
+
+---
+
+# 4. Findings Summary Matrix
+
+| ID | Finding Title | Service | Port(s) | Severity | Status |
+|----|---------------|---------|---------|----------|--------|
+| F-01 | Anonymous FTP Access | FTP | 21 | Medium | Confirmed |
+| F-02 | MySQL Root Access with Blank Password | MySQL | 3306 | Critical | Confirmed |
+| F-03 | Exposed phpMyAdmin Interface | HTTP | 80 | Medium | Confirmed |
+| F-04 | Exposed phpinfo Page | HTTP | 80 | Low | Confirmed |
+| F-05 | Directory Indexing and Test Content Exposure | HTTP | 80 | Low | Confirmed |
+| F-06 | HTTP TRACE Enabled | HTTP | 80 | Low | Confirmed |
+| F-07 | vsftpd 2.3.4 | FTP | 21 | Critical | Identified, exploit unsuccessful |
+| F-08 | Samba usermap_script / Samba Exposure | SMB | 139, 445 | Critical | Exploited successfully |
+| F-09 | UnrealIRCd Backdoor | IRC | 6667, 6697 | Critical | Exploited successfully |
+| F-10 | distccd Exposure | distcc | 3632 | High | Exploitation attempted |
+| F-11 | Ubuntu 8.04 End of Life | OS | N/A | Critical | Confirmed by Nessus |
+| F-12 | VNC Default or Weak Password | VNC | 5900 | Critical | Confirmed by Nessus |
+| F-13 | SSL v2/v3 Protocol Support | SSL/TLS | Multiple | Critical | Confirmed by Nessus |
+| F-14 | SSL Multiple Issues | SSL/TLS | Multiple | Critical | Confirmed by Nessus |
+| F-15 | rlogin Service Exposure | rlogin | 513 | High | Confirmed by Nessus |
+| F-16 | Apache Tomcat AJP Request Injection | AJP/Tomcat | 8009 | Critical | Confirmed by Nessus |
+| F-17 | Bind Shell Backdoor Detection | Backdoor shell | 1524 | Critical | Confirmed by Nessus |
+| F-18 | NFS Shares World Readable | NFS | 2049 | High | Confirmed by Nessus |
+| F-19 | Samba Badlock Vulnerability | SMB | 445 | High | Confirmed by Nessus |
+
+---
+
+# 5. Technical Findings
+
+## F-01 Anonymous FTP Access
+
+**Severity:** Medium  
+**Service:** FTP  
+**Port:** 21  
+**Status:** Confirmed
+
+### Description
+The target FTP service permitted login using the `anonymous` account without requiring valid user credentials. After authentication, directory listing was possible from the root directory of the FTP service. This indicates weak access control and unnecessary exposure of a remote service that should require authenticated access.
+
+### Evidence
+Manual FTP testing confirmed:
+- successful login using username `anonymous`
+- successful directory listing after login
+
+### Impact
+Anonymous FTP access can allow unauthorized users to browse available content, download exposed files, and gather information useful for later attack phases. Even when limited, this type of access increases reconnaissance value and weakens the overall security posture of the host.
+
+### Remediation
+- Disable anonymous FTP access
+- Remove FTP entirely if it is not operationally required
+- Restrict access to authorized users only
+- Enforce strong authentication and network-level access controls
+
+---
+
+## F-02 MySQL Root Access with Blank Password
+
+**Severity:** Critical  
+**Service:** MySQL  
+**Port:** 3306  
+**Status:** Confirmed
+
+### Description
+The MySQL service on the target allowed authentication as the `root` user with a blank password after SSL negotiation was disabled. This condition represents a severe authentication failure because it provides administrative database access without meaningful credential protection.
+
+### Evidence
+Manual validation confirmed:
+- successful login to MySQL as `root`
+- blank password accepted
+- access to database enumeration
+- visibility into `mysql.user`
+
+Databases observed included:
+- `information_schema`
+- `dvwa`
+- `metasploit`
+- `mysql`
+- `owasp10`
+- `tikiwiki`
+- `tikiwiki195`
+
+Accounts observed included:
+- `debian-sys-maint`
+- `guest`
+- `root`
+
+### Impact
+Unauthenticated or trivially authenticated database root access can result in funauthorized access to application data, credential material, and administrative database functions. In a real enterprise environment, this could lead to data theft, service abuse, and rapid lateral movement into dependent applications.
+
+### Remediation
+- Set a strong unique password for the MySQL root account immediately
+- Remove blank-password authentication
+- Restrict database access to trusted hosts only
+- Review all database accounts and remove unnecessary or weakly configured users
+- Enable secure configuration baselines and network filtering for MySQL exposure
+
+---
+
+## F-08 Samba usermap_script Remote Code Execution
+
+**Severity:** Critical  
+**Service:** SMB / Samba  
+**Ports:** 139, 445  
+**Status:** Exploited successfully  
+**CVE:** CVE-2007-2447
+
+### Description
+The target exposed a vulnerable Samba service that was successfully exploited using the `usermap_script` attack path. This resulted in remote command execution and full root shell access on the system.
+
+### Evidence
+The Metasploit module `exploit/multi/samba/usermap_script` was executed successfully against `192.168.1.20`.
+
+Post-exploitation validation confirmed:
+- `whoami` returned `root`
+- `id` returned `uid=0(root) gid=0(root)`
+- `hostname` returned `metasploitable`
+- `uname -a` confirmed the target kernel and operating system
+
+### Impact
+This finding demonstrates full remote compromise of the target without prior valid credentials. Root-level shell access allows an attacker to execute arbitrary commands, inspect or alter files, enumerate users, access sensitive system data, and fully control the host. In a real environment, this would represent a complete system compromise.
+
+### Remediation
+- Upgrade Samba to a non-vulnerable version
+- Remove or disable vulnerable legacy Samba configurations
+- Restrict SMB exposure to trusted administrative networks only
+- Apply host firewall controls to limit access to ports 139 and 445
+- Review authentication and share configurations for excessive exposure
+
+---
+
+## F-09 UnrealIRCd Backdoor Remote Code Execution
+
+**Severity:** Critical  
+**Service:** IRC / UnrealIRCd  
+**Ports:** 6667, 6697  
+**Status:** Exploited successfully  
+**CVE:** CVE-2010-2075
+
+### Description
+The target exposed a backdoored UnrealIRCd service that was successfully exploited, resulting in a Meterpreter session followed by root shell access. This confirms that the IRC service allowed unauthenticated remote code execution.
+
+### Evidence
+The UnrealIRCd Metasploit exploit was executed against the target and successfully returned a Meterpreter session.
+
+Follow-on validation confirmed:
+- `getuid` returned `root`
+- `sysinfo` identified the host as `metasploitable.localdomain`
+- shell access was obtained successfully
+- `whoami` returned `root`
+- `id` returned `uid=0(root) gid=0(root)`
+- `hostname` returned `metasploitable`
+- `uname -a` confirmed the target system details
+
+### Impact
+This finding demonstrates a direct unauthenticated path to full host compromise. An attacker exploiting this service could execute commands, gain privileged access, enumerate the system, and pivot further within the environment. The impact is severe because exploitation does not require valid credentials and leads directly to root-level control.
+
+### Remediation
+- Remove UnrealIRCd entirely if not operationally required
+- Replace any backdoored or outdated IRC server builds with trusted and supported software
+- Restrict IRC services at the firewall
+- Conduct integrity verification of installed service binaries before returning systems to production use
+
+---
+
+## F-16 Apache Tomcat AJP Connector Request Injection
+
+**Severity:** Critical  
+**Service:** Apache Tomcat AJP  
+**Port:** 8009  
+**Status:** Confirmed by Nessus  
+**CVE:** CVE-2020-1938
+
+### Description
+Nessus identified Apache Tomcat AJP request injection exposure on port 8009. The finding indicates that an attacker may be able to abuse the AJP connector to read files from the web application context and, depending on configuration, potentially reach remote code execution paths.
+
+### Evidence
+Nessus reported:
+- service on `8009/tcp`
+- CVSS 3.0 base score `9.8`
+- exploit available = `true`
+- exploited by Nessus = `true`
+
+The scanner output indicated successful interaction with the vulnerable AJP endpoint.
+
+### Impact
+AJP request injection can allow unauthorized access to application files and configuration data. In some scenarios, especially where upload or application deployment paths exist, the issue may be escalated to remote code execution. In an enterprise context, this could expose application secrets, configuration files, and internal application logic.
+
+### Remediation
+- Disable the AJP connector if it is not required
+- Upgrade Tomcat to a patched version
+- Restrict AJP access to trusted local services only
+- Bind AJP to localhost or protected interfaces
+- Review deployed application file permissions and connector configuration
+
+---
+
+## F-18 NFS Shares World Readable
+
+**Severity:** High  
+**Service:** NFS  
+**Port:** 2049  
+**Status:** Confirmed by Nessus
+
+### Description
+The NFS service exposed shares without meaningful access restrictions. Nessus reported that the root filesystem export `/` was world readable, indicating a severe file exposure issue.
+
+### Evidence
+Nessus identified:
+- unrestricted share export of `/`
+- service on `2049/tcp`
+- no effective access restrictions on the exported share
+
+### Impact
+World-readable NFS exports can allow unauthorized remote access to sensitive files, configuration data, and application content. In practice, this can support reconnaissance, credential harvesting, data theft, and privilege escalation. When the exported content is broad, the blast radius becomes very high.
+
+### Remediation
+- Remove unrestricted NFS exports immediately
+- Restrict exports to specific trusted hosts or subnets
+- Apply least privilege access rules to exported paths
+- Avoid exporting sensitive or root-level filesystem paths
+- Revalidate access controls after configuration changes
+
+---
+
+## F-07 vsftpd 2.3.4
+
+**Severity:** Critical  
+**Service:** FTP  
+**Port:** 21  
+**Status:** Identified, exploitation unsuccessful
+
+### Description
+Reconnaissance identified the target as running `vsftpd 2.3.4`, a version historically associated with a backdoor issue. The Metasploit exploit module was executed, but no usable session was established.
+
+### Evidence
+The exploit attempt resulted in:
+- no session created
+- inability to connect to the expected backdoor listener on `6200/tcp`
+
+### Impact
+Although practical exploitation did not succeed during this assessment, the service remains high risk because of the legacy version exposure and its historical association with severe compromise scenarios.
+
+### Remediation
+- Upgrade vsftpd to a supported and trusted version
+- Remove FTP if not required
+- Restrict access to trusted sources only
+- Replace legacy file transfer services with secure alternatives
+
+---
+
+## F-10 distccd Exposure
+
+**Severity:** High  
+**Service:** distcc  
+**Port:** 3632  
+**Status:** Exploitation attempted, no session created
+
+### Description
+The target exposed the distcc service on port 3632. A Metasploit exploitation attempt was made, but the reverse shell payload did not complete successfully.
+
+### Evidence
+The service responded to exploitation attempts, but the payload failed with shell execution errors and no usable session was created.
+
+### Impact
+The exposed distcc service still represents an attack surface of concern because it may allow remote command execution in certain environments or with alternate payload methods.
+
+### Remediation
+- Disable distcc if not required
+- Restrict access to trusted hosts only
+- Block external or unnecessary access to port 3632
+- Review service configuration and remove insecure distributed compilation exposure
+
+---
+# 6. Remediation Roadmap
+
+## Priority 1: Immediate Critical Actions
+1. Remove or isolate vulnerable remote code execution services including Samba, UnrealIRCd, bind shell exposures, and legacy FTP.
+2. Eliminate blank-password administrative access on MySQL.
+3. Disable unnecessary legacy services such as rlogin, insecure VNC access, and exposed backdoor-like shell services.
+4. Disable or restrict the Tomcat AJP connector on port 8009.
+5. Remove unsupported and end-of-life operating system and service components from active use.
+
+## Priority 2: High-Risk Service Hardening
+1. Restrict NFS exports to trusted hosts only and remove world-readable filesystem exposure.
+2. Harden SMB service exposure and apply all relevant patches and version upgrades.
+3. Remove distcc exposure if it is not operationally required.
+4. Restrict VNC and similar remote administration services to internal trusted management networks only.
+
+## Priority 3: Web and Configuration Hardening
+1. Remove exposed phpinfo pages, test content, and unnecessary administrative interfaces such as publicly reachable phpMyAdmin.
+2. Disable HTTP TRACE.
+3. Remove directory indexing where not explicitly required.
+4. Review SSL/TLS configuration and disable obsolete SSLv2 and SSLv3 protocols.
+
+## Priority 4: Validation and Recovery
+1. Re-scan the host after remediation to confirm that exposed services, weak authentication paths, and vulnerable versions are no longer present.
+2. Review user accounts, database accounts, and remote service credentials for weak or default values.
+3. Conduct integrity verification on legacy services and suspected backdoor-exposed components before returning any similar system to operational use.
+
+---
+
+# 7. Conclusion
+
+The assessment demonstrated that MS2-LAB-01 was critically insecure due to legacy services, weak authentication controls, exposed administrative functionality, and multiple remote code execution paths. Manual validation, Nessus-based discovery, and practical exploitation confirmed that the host could be compromised remotely and controlled at the root level. The strongest validated exploit paths were the Samba `usermap_script` vulnerability and the UnrealIRCd backdoor, both of which resulted in root access. Overall, the host should be considered unsafe for any real operational environment without major remediation, service reduction, and software replacement.
+
+---
+# 8. Appendix
+
+## 8.1 Evidence Sources
+- Nmap reconnaissance outputs
+- Enumeration outputs from SMB, NFS, FTP, HTTP, and MySQL testing
+- Nessus scan screenshots and downloaded reports
+- Metasploit exploitation evidence for Samba and UnrealIRCd
+- Post-exploitation shell outputs and screenshots
+
+## 8.2 Successful Exploitation Paths
+- Samba `usermap_script` resulted in root shell access
+- UnrealIRCd exploitation resulted in Meterpreter and root shell access
+
+## 8.3 Attempted but Unsuccessful Exploitation Paths
+- vsftpd 2.3.4 exploit attempt did not return a session
+- distcc exploit attempt interacted with the service but failed to create a session
+
+## 8.4 Report Notes
+This assessment was performed in an isolated lab against intentionally vulnerable software for educational and portfolio purposes. Findings and exploit paths are documented to demonstrate assessment methodology, validation depth, and remediation thinking in a controlled environment.
+

@@ -1,0 +1,4 @@
+# Nmap 7.99 scan initiated Mon Apr 20 20:11:00 2026 as: /usr/lib/nmap/nmap --privileged -A -p 21,22,23,25,80,139,445,3306,5432,6667,8180 -oA evidence/01_recon/scans/ms2_targeted_services 192.168.1.20
+Host: 192.168.1.20 ()	Status: Up
+Host: 192.168.1.20 ()	Ports: 21/open/tcp//ftp//vsftpd 2.3.4/, 22/open/tcp//ssh//OpenSSH 4.7p1 Debian 8ubuntu1 (protocol 2.0)/, 23/open/tcp//telnet//Linux telnetd/, 25/open/tcp//smtp//Postfix smtpd/, 80/open/tcp//http//Apache httpd 2.2.8 ((Ubuntu) DAV|2)/, 139/open/tcp//netbios-ssn//Samba smbd 3.X - 4.X (workgroup: WORKGROUP)/, 445/open/tcp//netbios-ssn//Samba smbd 3.0.20-Debian (workgroup: WORKGROUP)/, 3306/open/tcp//mysql//MySQL 5.0.51a-3ubuntu5/, 5432/open/tcp//postgresql//PostgreSQL DB 8.3.0 - 8.3.7/, 6667/open/tcp//irc//UnrealIRCd/, 8180/open/tcp/////	OS: Linux 2.6.9 - 2.6.33	Seq Index: 198	IP ID Seq: All zeros
+# Nmap done at Mon Apr 20 20:14:06 2026 -- 1 IP address (1 host up) scanned in 186.72 seconds
